@@ -8,58 +8,97 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
+// =====================================
+// CORS CONFIGURATION
+// =====================================
+
+const allowedOrigins = [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'https://be-09-ai-decision-flow.vercel.app',
+    process.env.FRONTEND_URL
+].filter(Boolean);
+
 app.use(cors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173'
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+
+        console.error('Blocked CORS origin:', origin);
+        return callback(new Error('Not allowed by CORS'));
+    },
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 app.use(express.json());
 
-// Health check
+// =====================================
+// HEALTH CHECK
+// =====================================
+
 app.get('/', (req, res) => {
-    res.json({
+    res.status(200).json({
         message: 'AI Decision Flow API is running!',
         status: 'success'
     });
 });
 
-// Single AI Decision API
+app.get('/health', (req, res) => {
+    res.status(200).json({
+        status: 'healthy',
+        service: 'DecisionFlow AI Backend'
+    });
+});
+
+// =====================================
+// SINGLE AI DECISION API
+// =====================================
+
 app.post('/api/decision', async(req, res) => {
     try {
-        const prompt = req.body.prompt;
-        const input = req.body.input;
+        const { prompt, input } = req.body;
 
-        if (!prompt || !input) {
+        if (
+            typeof prompt !== 'string' ||
+            !prompt.trim() ||
+            typeof input !== 'string' ||
+            !input.trim()
+        ) {
             return res.status(400).json({
                 success: false,
                 message: 'Prompt and input are required'
             });
         }
 
-        const result = await evaluateDecision(prompt, input);
+        const result = await evaluateDecision(
+            prompt.trim(),
+            input.trim()
+        );
 
-        res.json({
+        return res.status(200).json({
             success: true,
-            result: result
+            result
         });
 
     } catch (error) {
-        console.error('Decision Error:', error.message);
+        console.error('Decision Error:', error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: error.message || 'AI decision failed'
         });
     }
 });
 
-// Workflow Execution API
+// =====================================
+// WORKFLOW EXECUTION API
+// =====================================
+
 app.post('/api/workflow/execute', async(req, res) => {
     try {
-        const nodes = req.body.nodes;
-        const edges = req.body.edges;
-        const input = req.body.input;
-        const startNodeId = req.body.startNodeId;
+        const { nodes, edges, input, startNodeId } = req.body;
 
         if (!Array.isArray(nodes) || !Array.isArray(edges)) {
             return res.status(400).json({
@@ -68,7 +107,11 @@ app.post('/api/workflow/execute', async(req, res) => {
             });
         }
 
-        if (nodes.length === 0 || typeof input !== 'string' || !input.trim()) {
+        if (
+            nodes.length === 0 ||
+            typeof input !== 'string' ||
+            !input.trim()
+        ) {
             return res.status(400).json({
                 success: false,
                 message: 'Nodes and input data are required'
@@ -77,22 +120,22 @@ app.post('/api/workflow/execute', async(req, res) => {
 
         const nodeMap = new Map();
 
-        nodes.forEach((node) => {
+        nodes.forEach(node => {
             nodeMap.set(node.id, node);
         });
 
         const incomingNodes = new Set();
 
-        edges.forEach((edge) => {
+        edges.forEach(edge => {
             incomingNodes.add(edge.target);
         });
 
         let currentNodeId = startNodeId;
 
         if (!currentNodeId) {
-            const firstNode = nodes.find((node) => {
-                return !incomingNodes.has(node.id);
-            });
+            const firstNode = nodes.find(
+                node => !incomingNodes.has(node.id)
+            );
 
             if (firstNode) {
                 currentNodeId = firstNode.id;
@@ -123,29 +166,33 @@ app.post('/api/workflow/execute', async(req, res) => {
             if (!node ||
                 node.type !== 'decision' ||
                 !node.data ||
-                !node.data.prompt ||
+                typeof node.data.prompt !== 'string' ||
                 !node.data.prompt.trim()
             ) {
-                throw new Error('Invalid decision node: ' + currentNodeId);
+                throw new Error(
+                    'Invalid decision node: ' + currentNodeId
+                );
             }
 
             console.log('Executing node:', currentNodeId);
 
             const result = await evaluateDecision(
                 node.data.prompt,
-                input
+                input.trim()
             );
 
             history.push({
                 nodeId: currentNodeId,
                 prompt: node.data.prompt,
-                result: result
+                result
             });
 
             console.log('Decision result:', result);
 
-            const nextEdge = edges.find((edge) => {
-                const handle = String(edge.sourceHandle || '').toLowerCase();
+            const nextEdge = edges.find(edge => {
+                const handle = String(
+                    edge.sourceHandle || ''
+                ).toLowerCase();
 
                 return (
                     edge.source === currentNodeId &&
@@ -169,27 +216,43 @@ app.post('/api/workflow/execute', async(req, res) => {
             throw new Error('Maximum execution steps exceeded');
         }
 
-        res.json({
+        return res.status(200).json({
             success: true,
             message: 'Workflow executed successfully',
             totalSteps: history.length,
-            history: history,
+            history,
             finalResult: history[history.length - 1].result
         });
 
     } catch (error) {
-        console.error('Workflow Error:', error.message);
+        console.error('Workflow Error:', error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: error.message || 'Workflow execution failed'
         });
     }
 });
 
-// Start server
-app.listen(PORT, () => {
+// =====================================
+// ERROR HANDLER
+// =====================================
+
+app.use((err, req, res, next) => {
+    console.error('Server Error:', err.message);
+
+    res.status(500).json({
+        success: false,
+        message: err.message || 'Internal server error'
+    });
+});
+
+// =====================================
+// START SERVER
+// =====================================
+
+app.listen(PORT, '0.0.0.0', () => {
     console.log(
-        'AI Decision Flow API running at http://localhost:' + PORT
+        `AI Decision Flow API running on port ${PORT}`
     );
 });
