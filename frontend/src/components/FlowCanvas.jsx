@@ -16,6 +16,11 @@ import '@xyflow/react/dist/style.css';
 
 import DecisionNode from './DecisionNode';
 
+// Production / Local backend URL
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || ''
+).replace(/\/$/, '');
+
 // Node configuration
 const nodeTypes = {
   decision: DecisionNode,
@@ -59,7 +64,6 @@ export default function FlowCanvas() {
 
   // Add execution log
   const addExecutionLog = useCallback((message, type = 'info') => {
-
     setExecutionLogs((currentLogs) => [
       {
         id: crypto.randomUUID(),
@@ -69,12 +73,10 @@ export default function FlowCanvas() {
       },
       ...currentLogs,
     ]);
-
   }, []);
 
   // Update node data
   const updateNodeData = useCallback((id, key, value) => {
-
     setNodes((currentNodes) =>
       currentNodes.map((node) =>
         node.id === id
@@ -88,12 +90,10 @@ export default function FlowCanvas() {
           : node
       )
     );
-
   }, [setNodes]);
 
-  // Delete decision node and its connections
+  // Delete decision node and connections
   const deleteDecisionNode = useCallback((id) => {
-
     setNodes((currentNodes) =>
       currentNodes.filter((node) => node.id !== id)
     );
@@ -110,17 +110,14 @@ export default function FlowCanvas() {
       `Decision node ${id} deleted successfully.`,
       'success'
     );
-
   }, [setNodes, setEdges, addExecutionLog]);
 
-  // Execute AI workflow with automatic branching
+  // Execute AI workflow
   const runDecision = useCallback(async (startId) => {
 
     const visited = new Set();
 
-    // Reset previous logs
     setExecutionLogs([]);
-
     setActiveEdgeId(null);
 
     addExecutionLog(
@@ -132,17 +129,14 @@ export default function FlowCanvas() {
 
       // Prevent infinite loops
       if (visited.has(id)) {
-
         addExecutionLog(
           `Node ${id} already visited. Stopping loop.`,
           'error'
         );
-
         return;
       }
 
       visited.add(id);
-
       setActiveNodeId(id);
 
       addExecutionLog(
@@ -156,12 +150,10 @@ export default function FlowCanvas() {
       );
 
       if (!node) {
-
         addExecutionLog(
           `Node ${id} not found.`,
           'error'
         );
-
         return;
       }
 
@@ -169,7 +161,6 @@ export default function FlowCanvas() {
 
       // Validate input
       if (!prompt?.trim() || !input?.trim()) {
-
         updateNodeData(id, 'status', 'error');
 
         updateNodeData(
@@ -186,25 +177,39 @@ export default function FlowCanvas() {
         return;
       }
 
+      // Validate API URL
+      if (!API_BASE_URL) {
+        updateNodeData(id, 'status', 'error');
+
+        updateNodeData(
+          id,
+          'error',
+          'Backend API URL is not configured.'
+        );
+
+        addExecutionLog(
+          'VITE_API_URL is not configured.',
+          'error'
+        );
+
+        return;
+      }
+
       // Loading state
       updateNodeData(id, 'status', 'running');
-
       updateNodeData(id, 'result', null);
-
       updateNodeData(id, 'error', null);
 
       try {
 
         // Backend API request
         const response = await fetch(
-          'http://localhost:3000/api/decision',
+          `${API_BASE_URL}/api/decision`,
           {
             method: 'POST',
-
             headers: {
               'Content-Type': 'application/json',
             },
-
             body: JSON.stringify({
               prompt,
               input,
@@ -215,11 +220,9 @@ export default function FlowCanvas() {
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-
           throw new Error(
             data.message || 'Decision execution failed'
           );
-
         }
 
         // Validate AI response
@@ -228,16 +231,13 @@ export default function FlowCanvas() {
           .toUpperCase();
 
         if (result !== 'YES' && result !== 'NO') {
-
           throw new Error(
             'Invalid AI decision. Expected YES or NO.'
           );
-
         }
 
         // Update result
         updateNodeData(id, 'result', result);
-
         updateNodeData(id, 'status', 'completed');
 
         addExecutionLog(
@@ -262,9 +262,7 @@ export default function FlowCanvas() {
             'info'
           );
 
-          await executeDecision(
-            matchingEdge.target
-          );
+          await executeDecision(matchingEdge.target);
 
         } else {
 
@@ -296,13 +294,11 @@ export default function FlowCanvas() {
         );
 
       }
-
     };
 
     await executeDecision(startId);
 
     setActiveNodeId(null);
-
     setActiveEdgeId(null);
 
     addExecutionLog(
@@ -319,7 +315,6 @@ export default function FlowCanvas() {
 
   // Pass functions to decision nodes
   const connectedNodes = nodes.map((node) => ({
-
     ...node,
 
     className:
@@ -328,7 +323,6 @@ export default function FlowCanvas() {
         : '',
 
     data: {
-
       ...node.data,
 
       isActive: node.id === activeNodeId,
@@ -341,11 +335,8 @@ export default function FlowCanvas() {
 
       onRun: runDecision,
 
-      // Delete node callback
       onDelete: deleteDecisionNode,
-
     },
-
   }));
 
   // Connect YES and NO branches
@@ -354,7 +345,6 @@ export default function FlowCanvas() {
     const branch = connection.sourceHandle;
 
     const newEdge = {
-
       ...connection,
 
       id: crypto.randomUUID(),
@@ -370,7 +360,6 @@ export default function FlowCanvas() {
       },
 
       style: {
-
         stroke:
           branch === 'yes'
             ? '#22c55e'
@@ -379,11 +368,9 @@ export default function FlowCanvas() {
             : '#a78bfa',
 
         strokeWidth: 2,
-
       },
 
       labelStyle: {
-
         fill:
           branch === 'yes'
             ? '#22c55e'
@@ -392,9 +379,7 @@ export default function FlowCanvas() {
             : '#a78bfa',
 
         fontWeight: 700,
-
       },
-
     };
 
     setEdges((currentEdges) =>
@@ -412,7 +397,6 @@ export default function FlowCanvas() {
   const addDecisionNode = () => {
 
     const newNode = {
-
       id: crypto.randomUUID(),
 
       type: 'decision',
@@ -423,19 +407,12 @@ export default function FlowCanvas() {
       },
 
       data: {
-
         prompt: 'Enter your decision question...',
-
         input: '',
-
         result: null,
-
         status: 'ready',
-
         error: null,
-
       },
-
     };
 
     setNodes((currentNodes) => [
@@ -447,7 +424,6 @@ export default function FlowCanvas() {
       `Added new decision node ${newNode.id}`,
       'info'
     );
-
   };
 
   // Reset workflow
@@ -467,28 +443,19 @@ export default function FlowCanvas() {
     );
 
     setEdges([]);
-
     setExecutionLogs([]);
-
     setActiveNodeId(null);
-
     setActiveEdgeId(null);
-
   };
 
   // Save workflow
   const saveWorkflow = () => {
 
     const workflow = {
-
       name: 'AI Decision Flow',
-
       nodes,
-
       edges,
-
       savedAt: new Date().toISOString(),
-
     };
 
     try {
@@ -511,7 +478,6 @@ export default function FlowCanvas() {
       );
 
     }
-
   };
 
   // Load workflow
@@ -520,12 +486,10 @@ export default function FlowCanvas() {
     const saved = localStorage.getItem(STORAGE_KEY);
 
     if (!saved) {
-
       addExecutionLog(
         'No saved workflow found.',
         'error'
       );
-
       return;
     }
 
@@ -537,17 +501,13 @@ export default function FlowCanvas() {
         !Array.isArray(workflow.nodes) ||
         !Array.isArray(workflow.edges)
       ) {
-
         throw new Error('Invalid workflow data.');
-
       }
 
       setNodes(workflow.nodes);
-
       setEdges(workflow.edges);
 
       setActiveNodeId(null);
-
       setActiveEdgeId(null);
 
       addExecutionLog(
@@ -563,22 +523,16 @@ export default function FlowCanvas() {
       );
 
     }
-
   };
 
   // Export workflow JSON
   const exportWorkflow = () => {
 
     const workflow = {
-
       name: 'AI Decision Flow',
-
       exportedAt: new Date().toISOString(),
-
       nodes,
-
       edges,
-
     };
 
     const blob = new Blob(
@@ -593,13 +547,11 @@ export default function FlowCanvas() {
     const link = document.createElement('a');
 
     link.href = url;
-
     link.download = 'decisionflow-workflow.json';
 
     document.body.appendChild(link);
 
     link.click();
-
     link.remove();
 
     URL.revokeObjectURL(url);
@@ -608,32 +560,25 @@ export default function FlowCanvas() {
       'Workflow exported successfully.',
       'success'
     );
-
   };
 
   // Clear logs
   const clearLogs = () => {
-
     setExecutionLogs([]);
-
   };
 
   // Highlight active connection
   const styledEdges = edges.map((edge) => ({
-
     ...edge,
 
     style: {
-
       ...edge.style,
 
       strokeWidth:
         edge.id === activeEdgeId
           ? 4
           : edge.style?.strokeWidth || 2,
-
     },
-
   }));
 
   return (
@@ -644,11 +589,8 @@ export default function FlowCanvas() {
       <div className="flow-toolbar">
 
         <div>
-
           <h2>Workflow Canvas</h2>
-
           <p>Design your AI decision workflow</p>
-
         </div>
 
         <div className="toolbar-actions">
@@ -689,30 +631,20 @@ export default function FlowCanvas() {
           </button>
 
         </div>
-
       </div>
 
       {/* React Flow Canvas */}
       <div className="flow-canvas">
 
         <ReactFlow
-
           nodes={connectedNodes}
-
           edges={styledEdges}
-
           onNodesChange={onNodesChange}
-
           onEdgesChange={onEdgesChange}
-
           onConnect={onConnect}
-
           nodeTypes={nodeTypes}
-
           fitView
-
           deleteKeyCode={['Backspace', 'Delete']}
-
         >
 
           <Background
@@ -725,7 +657,6 @@ export default function FlowCanvas() {
           <MiniMap />
 
         </ReactFlow>
-
       </div>
 
       {/* Execution Logs */}
@@ -734,11 +665,8 @@ export default function FlowCanvas() {
         <div className="logs-header">
 
           <div>
-
             <h2>Execution Logs</h2>
-
             <p>Monitor AI workflow execution</p>
-
           </div>
 
           <button
@@ -786,11 +714,8 @@ export default function FlowCanvas() {
           )}
 
         </div>
-
       </div>
 
     </div>
-
   );
-
 }
