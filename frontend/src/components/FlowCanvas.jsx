@@ -17,9 +17,8 @@ import '@xyflow/react/dist/style.css';
 import DecisionNode from './DecisionNode';
 
 // Production / Local backend URL
-const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || ''
-).replace(/\/$/, '');
+// Production / Local backend URL
+const API_BASE_URL = (import.meta.env.VITE_API_URL || 'https://be-09-ai-decision-flow.onrender.com').replace(/\/$/, '');
 
 // Node configuration
 const nodeTypes = {
