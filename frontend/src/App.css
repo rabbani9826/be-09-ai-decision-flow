@@ -1,0 +1,422 @@
+.app {
+    min-height: 100vh;
+    background: #09090b;
+    color: #fafafa;
+}
+
+.app-header {
+    height: 76px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #27272a;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    font-size: 30px;
+    color: #a78bfa;
+}
+
+.brand h1 {
+    font-size: 19px;
+    margin: 0;
+}
+
+.brand p,
+.flow-toolbar p {
+    font-size: 12px;
+    color: #a1a1aa;
+    margin: 4px 0 0;
+}
+
+.header-status {
+    color: #a1a1aa;
+    font-size: 13px;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #22c55e;
+    border-radius: 50%;
+    margin-right: 7px;
+}
+
+.main-content {
+    padding: 24px;
+}
+
+.flow-editor {
+    border: 1px solid #27272a;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #111113;
+}
+
+.flow-toolbar {
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #27272a;
+}
+
+.flow-toolbar h2 {
+    font-size: 17px;
+    margin: 0;
+}
+
+.add-node-btn {
+    background: #7c3aed;
+    color: white;
+    border: none;
+    padding: 11px 17px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.add-node-btn:hover {
+    background: #6d28d9;
+}
+
+.flow-canvas {
+    height: 650px;
+    background: #09090b;
+}
+
+.decision-node {
+    width: 270px;
+    background: #18181b;
+    border: 1px solid #3f3f46;
+    border-radius: 10px;
+    color: white;
+    overflow: hidden;
+    box-shadow: 0 8px 25px #0006;
+}
+
+.decision-node.selected {
+    border-color: #a78bfa;
+}
+
+.node-header {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px;
+    background: #27212f;
+    color: #c4b5fd;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.node-status {
+    margin-left: auto;
+    color: #22c55e;
+    font-size: 10px;
+}
+
+.node-body {
+    padding: 14px;
+}
+
+.node-body label {
+    display: block;
+    color: #a1a1aa;
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+.node-body textarea {
+    width: 100%;
+    min-height: 70px;
+    resize: vertical;
+    background: #09090b;
+    border: 1px solid #3f3f46;
+    border-radius: 6px;
+    color: white;
+    padding: 9px;
+    outline: none;
+}
+
+.node-body textarea:focus {
+    border-color: #a78bfa;
+}
+
+.node-description {
+    color: #a1a1aa;
+    font-size: 10px;
+    margin-bottom: 0;
+}
+
+.node-outputs {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 18px 16px;
+}
+
+.output {
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+}
+
+.output.yes {
+    color: #22c55e;
+}
+
+.output.no {
+    color: #ef4444;
+}
+
+.run-decision-btn {
+    width: 100%;
+    padding: 10px;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: 8px;
+    background: #7c3aed;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.run-decision-btn:hover {
+    background: #6d28d9;
+}
+
+.run-decision-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.decision-result {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    margin-top: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.decision-result.yes {
+    color: #22c55e;
+    background: rgba(34, 197, 94, 0.12);
+}
+
+.decision-result.no {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+}
+
+.decision-error {
+    color: #ef4444;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+
+/* Execution Logs */
+
+.execution-logs {
+    margin: 20px;
+    padding: 20px;
+    background: #151515;
+    border: 1px solid #303030;
+    border-radius: 12px;
+    color: white;
+}
+
+.logs-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.logs-header h2 {
+    font-size: 18px;
+    margin: 0 0 6px;
+}
+
+.logs-header p {
+    color: #999;
+    font-size: 12px;
+    margin: 0;
+}
+
+.clear-logs-btn {
+    background: #292929;
+    color: white;
+    border: 1px solid #444;
+    padding: 9px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.logs-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.empty-logs {
+    color: #888;
+    font-size: 13px;
+    padding: 20px 0;
+}
+
+.log-entry {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    background: #202020;
+    border-radius: 7px;
+    border-left: 3px solid #a78bfa;
+    font-size: 13px;
+}
+
+.log-entry.success {
+    border-left-color: #22c55e;
+}
+
+.log-entry.error {
+    border-left-color: #ef4444;
+}
+
+.log-time {
+    color: #999;
+    white-space: nowrap;
+}
+
+.log-message {
+    flex: 1;
+}
+
+.log-badge {
+    font-size: 10px;
+    font-weight: bold;
+    color: #a78bfa;
+}
+
+.log-badge.success {
+    color: #22c55e;
+}
+
+.log-badge.error {
+    color: #ef4444;
+}
+
+@media (max-width: 600px) {
+    .log-entry {
+        flex-wrap: wrap;
+    }
+}
+
+.toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.flow-toolbar button {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.flow-toolbar button:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+.clear-logs-btn {
+    padding: 10px 16px;
+    border: 1px solid #52525b;
+    border-radius: 8px;
+    background: #27272a;
+    color: white;
+    font-weight: 600;
+}
+
+.add-node-btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #7c3aed;
+    color: white;
+    font-weight: 600;
+}
+
+
+/* Workflow Toolbar Actions */
+
+.toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.toolbar-actions button {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.toolbar-actions button:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+
+/* Active Decision Node */
+
+.active-node {
+    border-color: #a78bfa !important;
+    box-shadow: 0 0 15px rgba(167, 139, 250, 0.45);
+}
+
+
+/* Delete Node Button */
+
+.delete-node-btn {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #ef4444;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.delete-node-btn:hover {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+
+.delete-node-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
